@@ -10,14 +10,14 @@ Recognition Benchmark) avec des descripteurs **HOG** et un **SVM**, comparés à
 |---|---|
 | HOG + SVM linéaire | 92,78 % |
 | HOG + Random Forest (200 arbres) | 92,98 % |
-| **HOG + PCA(150) + SVM RBF** | **94,97 %** |
-| HOG + couleur + SVM RBF | 94,97 % (aucun gain) |
-| CNN (`train_cnn.py`) | à renseigner après entraînement |
+| HOG + PCA(150) + SVM RBF | 94,97 % |
+| HOG + couleur + SVM RBF | 94,97 % (poids optimal de la couleur = 0 : aucun gain) |
+| **CNN (`train_cnn.py`)** | **99,54 %** |
 
 - Prétraitement HOG : recadrage sur le ROI → 32x32 → niveaux de gris → CLAHE
 - HOG : 9 orientations, cellules 4x4, blocs 2x2 → 1 764 valeurs par image
 - CNN : images RGB 32x32 recadrées sur le ROI, 3 blocs convolutifs (BatchNorm + Dropout),
-  augmentation (rotation ±15°, zoom ±15 %, décalage ±10 %, luminosité / contraste),
+  augmentation (rotation ±15°, zoom ±15 %, décalage ±5 %, luminosité / contraste),
   pas de retournement horizontal (les panneaux ont un sens)
 - Réglage des hyperparamètres sur une validation **découpée par track** (pas de fuite
   entre images d'un même panneau physique), pour le SVM comme pour le CNN ; le Test n'est

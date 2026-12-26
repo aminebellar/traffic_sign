@@ -5,3 +5,8 @@ gtsbr/
 *.npz
 *.joblib
 *.mp4
+*.zip
+*.pkl
+data/
+.idea/
+.ipynb_checkpoints/

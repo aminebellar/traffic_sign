@@ -16,7 +16,7 @@ def bloc(c_in, c_out, drop):
 
 
 class SignNet(nn.Module):
-    """Petit CNN pour des images 32x32 RGB -> 43 classes (~1,2 M de paramètres)."""
+    """Petit CNN pour des images 32x32 RGB -> 43 classes (~0,82 M de paramètres)."""
 
     def __init__(self, n_classes=N_CLASSES):
         super().__init__()

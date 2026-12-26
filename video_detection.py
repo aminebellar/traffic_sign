@@ -79,6 +79,9 @@ if not cap.isOpened():
     print("Impossible d'ouvrir la source :", SOURCE)
     sys.exit()
 
+DELAI = 2.0          # secondes sans voir un panneau avant de le ré-annoncer
+dernier_vu = {}      # classe -> dernier instant où le panneau a été vu
+
 print("Appuie sur 'q' dans la fenêtre vidéo pour quitter.")
 while True:
     ok, frame = cap.read()
@@ -88,8 +91,10 @@ while True:
 
     if frame.shape[1] > 640:                          # on réduit pour aller plus vite
         frame = cv2.resize(frame, (640, int(frame.shape[0] * 640 / frame.shape[1])))
+    hauteur, largeur = frame.shape[:2]
 
     boites, masque = candidats(frame)
+    detections = {}                                   # classe -> meilleure confiance
     if boites:
         X = np.array([hog_features(pretraiter(frame[y:y + h, x:x + w]))
                       for x, y, w, h in boites])
@@ -98,9 +103,27 @@ while True:
             c = int(np.argmax(p))
             if p[c] < SEUIL:
                 continue
+            detections[c] = max(detections.get(c, 0), p[c])
             cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
             cv2.putText(frame, f"{NOMS[c]} {p[c]:.0%}", (x, max(y - 8, 12)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)
+
+    # --- Affichage dans le terminal (une fois par apparition) ---
+    maintenant = time.time()
+    for c, conf in detections.items():
+        if maintenant - dernier_vu.get(c, 0) > DELAI:
+            print(f"[{time.strftime('%H:%M:%S')}] Panneau détecté : {NOMS[c]} ({conf:.0%})")
+        dernier_vu[c] = maintenant
+
+    # --- Bande d'information en bas de la fenêtre ---
+    if detections:
+        texte = "Panneau : " + " | ".join(f"{NOMS[c]} ({conf:.0%})"
+                                          for c, conf in detections.items())
+    else:
+        texte = "Aucun panneau detecte"
+    cv2.rectangle(frame, (0, hauteur - 32), (largeur, hauteur), (0, 0, 0), -1)
+    cv2.putText(frame, texte, (10, hauteur - 10),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0) if detections else (180, 180, 180), 2)
 
     fps = 1 / (time.time() - t0 + 1e-6)
     cv2.putText(frame, f"{fps:.0f} FPS", (10, 25),
